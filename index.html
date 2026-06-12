@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Наш уголок</title>
+    <style>
+        body { margin: 0; height: 100vh; overflow: hidden; font-family: sans-serif; background-color: #fdf6f6; transition: background 1.5s; }
+        .anim-box { position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .slide { position: absolute; width: 100%; height: 100%; display: none; opacity: 0; transition: opacity 0.8s ease-in-out; justify-content: center; align-items: center; z-index: 5; flex-direction: column; }
+        
+        .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; z-index: 10; position: relative; }
+        button { padding: 10px 25px; cursor: pointer; background: #ff758c; color: white; border: none; border-radius: 10px; font-weight: bold; margin-top: 15px; font-size: 1rem; }
+        input { padding: 10px; border-radius: 10px; border: 1px solid #ddd; width: 200px; font-size: 1rem; }
+
+        .chibi { position: absolute; bottom: 0; width: 18vw; mix-blend-mode: multiply; z-index: 5; }
+        .capsule-area { position: relative; z-index: 30; display: flex; gap: 80px; margin-bottom: 20px; }
+        
+        .photo-container { position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+        .frame { position: absolute; background: white; padding: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); width: 220px; height: 220px; pointer-events: auto; }
+        .frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+        .goal { margin: 10px 0; font-size: 1.2rem; cursor: pointer; text-align: left; list-style: none; }
+        
+        .heart { position: absolute; top: -50px; font-size: 24px; pointer-events: none; animation: fallDown 5s linear infinite; }
+        @keyframes fallDown { 100% { transform: translateY(110vh); } }
+        
+        .drop { position: absolute; top: -20px; background: rgba(100, 150, 255, 0.5); width: 2px; height: 15px; pointer-events: none; animation: rainFall 1s linear infinite; }
+        @keyframes rainFall { 100% { transform: translateY(105vh); } }
+
+        #capsule-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; width: 320px; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 0 40px rgba(0,0,0,0.3); text-align: center; }
+        #photo-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; justify-content: center; align-items: center; }
+        
+        textarea { width: 100%; height: 100px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #ccc; padding: 10px; font-family: sans-serif; }
+    </style>
+</head>
+<body>
+
+<div id="music-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 9999;">
+    <button onclick="document.getElementById('music-menu').style.display = (document.getElementById('music-menu').style.display === 'flex' ? 'none' : 'flex')" style="background: #ff758c; border-radius: 50%; width: 50px; height: 50px; border: none; color: white; font-size: 20px; cursor: pointer;">🎵</button>
+    <div id="music-menu" style="display: none; flex-direction: column; background: white; padding: 10px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.2); position: absolute; bottom: 65px; right: 0; width: 120px;">
+        <button onclick="playTrack('track1.mp3')" style="margin: 5px 0;">Трек 1</button>
+        <button onclick="playTrack('track2.mp3')" style="margin: 5px 0;">Трек 2</button>
+        <button onclick="playTrack('track3.mp3')" style="margin: 5px 0;">Трек 3</button>
+        <button onclick="playTrack(null)" style="background: #ccc; margin-top: 5px;">Выкл</button>
+    </div>
+</div>
+<audio id="bg-music" loop><source src="" type="audio/mpeg"></audio>
+
+<div class="anim-box" id="anim"></div>
+
+<div id="s1" class="slide" style="display: flex; opacity:
+
+
+1;">
+    <div class="card">
+        <h1>Наш уголок</h1>
+        <input type="text" id="pass" placeholder="Пароль">
+        <button onclick="checkPassword()">Войти</button>
+    </div>
+</div>
+
+<div id="s2" class="slide">
+    <div style="text-align:center; z-index: 10;">
+        <h1 style="font-size: 3rem;">Мы ДО... 😢</h1>
+        <button onclick="showAfter()">Мы ПОСЛЕ ✨</button>
+    </div>
+    <img src="images/girl.png" class="chibi" style="left:5%">
+    <img src="images/boy.png" class="chibi" style="right:5%">
+</div>
+
+<div id="s3" class="slide">
+    <div style="z-index: 30; background: rgba(255,255,255,0.9); padding: 30px; border-radius: 20px; text-align: center;">
+        <h1 style="color:#ff758c; margin: 0;">Мы ПОСЛЕ! 🥰</h1>
+        <div onclick="clickHeart()" style="cursor: pointer; font-size: 70px; margin: 10px 0;">❤️</div>
+        <p id="click-count" style="color: #888; font-weight: bold;">Нажми 33 раза</p>
+    </div>
+    <div class="photo-container">
+        <div class="frame" style="top: 5%; left: 5%; transform: rotate(-10deg);"><img src="images/photo1.jpg"></div>
+        <div class="frame" style="top: 5%; right: 5%; transform: rotate(10deg);"><img src="images/photo2.jpg"></div>
+        <div class="frame" style="bottom: 5%; left: 5%; transform: rotate(8deg);"><img src="images/photo3.jpg"></div>
+        <div class="frame" style="bottom: 5%; right: 5%; transform: rotate(-8deg);"><img src="images/photo4.jpg"></div>
+        <div class="frame" style="top: 20%; left: 25%; transform: rotate(3deg);"><img src="images/photo5.jpg"></div>
+        <div class="frame" style="top: 20%; right: 25%; transform: rotate(-3deg);"><img src="images/photo6.jpg"></div>
+        <div class="frame" style="bottom: 15%; left: 40%; transform: rotate(5deg);"><img src="images/photo7.jpg"></div>
+        <div class="frame" style="bottom: 15%; right: 40%; transform: rotate(-5deg);"><img src="images/photo8.jpg"></div>
+    </div>
+</div>
+
+<div id="s4" class="slide">
+    <h1 style="color: #ff758c;">Письма добра</h1>
+    <div id="big-envelope" onclick="getLetter()" style="font-size: 130px; cursor: pointer; user-select: none;">✉️</div>
+    <div id="letter-display" style="margin: 20px; font-size: 1.3rem; color: #ff758c; font-weight: bold; background: white; padding: 20px; border-radius: 15px; border: 2px solid #ff758c; min-height: 50px; max-width: 70%; text-align: center;">Нажми на конверт</div>
+    <button onclick="navTo('s4', 's5')">Планы на жизнь</button>
+    <img src="images/her.png" class="chibi" style="left:5%">
+    <img src="images/me.png" class="chibi" style="right:5%">
+</div>
+
+<div id="s5" class="slide">
+    <div class="card" style="width: 400px;">
+        <h2 style="color: #ff758c;">Планы на нашу жизнь ✨</h2>
+        <ul style="padding: 0;">
+            <li class="goal">✅ Начать встречаться</li>
+            <li class="goal" onclick="toggleGoal(this, 1)">⬜ Съехаться</li>
+            <li class="goal" onclick="toggleGoal(this, 2)">⬜ Вместе поехать на море</li>
+            <li class="goal" onclick="toggleGoal(this, 3)">⬜ Побывать вместе за границей</li>
+            <li class="goal" onclick="toggleGoal(this, 4)">⬜ Сыграть свадьбу</li>
+            <li class="goal" onclick="toggleGoal(this, 5)">⬜ Построить семью</li>
+            <li class="goal" onclick="toggleGoal(this, 6)">⬜ Завести маленькую черемшу</li>
+            <li class="goal" onclick="toggleGoal(this, 7)">⬜ Прожить всю жизнь вместе</li>
+        </ul>
+        <button onclick="navTo('s5', 's6')">К капсулам времени</button>
+    </div>
+</div>
+
+<div id="s6" class="slide">
+    <h1>Капсулы времени ⏳</h1>
+    <div class="capsule-area">
+        <div style="text-align:center"><div onclick="handleCapsule(1)" style="font-size: 110px; cursor: pointer;">🔒</div><p>Для неё</p></div>
+        <div style="text-align:center"><div onclick="handleCapsule(2)" style="font-size: 110px; cursor: pointer;">🔒</div><p>Для него</p></div>
+    </div>
+    <button onclick="navTo('s6', 's7')" style="background:#888; z-index: 30; pos
+
+
+ition: relative;">Наши места</button>
+    <img src="images/six.png" class="chibi" style="left:5%">
+    <img src="images/seven.png" class="chibi" style="right:5%">
+</div>
+
+<div id="s7" class="slide">
+    <div class="card" style="width: 80%; max-width: 500px;">
+        <h1>Наши воспоминания</h1>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button onclick="showPhoto('one.png')">Первое место встречи</button>
+            <button onclick="showPhoto('two.png')">Первый поцелуй</button>
+            <button onclick="showPhoto('tree.png')">Любимое место прогулки</button>
+            <button onclick="showPhoto('four.png')">Первый раз взялись за ручку</button>
+            <button onclick="showPhoto('five.png')">Прогулка, которую не забудем</button>
+        </div>
+        <button onclick="navTo('s7', 's8')" style="background:#ff758c;">Счётчик любви</button>
+        <button onclick="navTo('s7', 's6')" style="background:#888;">Назад</button>
+    </div>
+</div>
+
+<div id="s8" class="slide">
+    <div class="card">
+        <h1 style="color: #ff758c; font-size: 3rem;">Я тебя люблю! ❤️</h1>
+        <p style="font-size: 1.5rem;">Мы вместе уже:</p>
+        <div id="days-count" style="font-size: 4rem; font-weight: bold; color: #555; margin: 20px 0;"></div>
+        <button onclick="navTo('s8', 's7')">Назад</button>
+    </div>
+    <img src="images/love.png" class="chibi" style="left:5%; width: 25vw;">
+    <img src="images/lovee.png" class="chibi" style="right:5%; width: 25vw;">
+</div>
+
+<div id="capsule-modal">
+    <h3>Запечатать мысли</h3>
+    <textarea id="capsule-input" placeholder="Напиши что-то важное..."></textarea>
+    <button onclick="saveCapsule()">Запечатать до 14.03.2027</button>
+    <button style="background: #ccc;" onclick="closeModal()">Закрыть</button>
+</div>
+
+<div id="photo-modal" onclick="this.style.display='none'">
+    <img id="modal-img" src="" style="max-width: 80%; max-height: 80%; border: 5px solid white; border-radius: 10px;">
+</div>
+
+<script>
+    const anim = document.getElementById('anim');
+    const capsuleModal = document.getElementById('capsule-modal');
+    const photoModal = document.getElementById('photo-modal');
+    
+    let loopInt = null;
+    let clicks = 0;
+    let currentCap = 0;
+
+    const wishes = ["С тобой я готов хоть на край света! 🌴", "Никакой мороз не страшен, если мы вместе ❄️", "Ты мой самый важный напарник 🎮", "С тобой любая учеба — легкий квест 📚", "Обожаю твой смех ☀️", "Твои объятия — самое уютное место 🏡", "Ты делаешь меня лучше каждый день 🚀", "Спасибо, что ты есть ❤️", "С тобой даже просто молчать — в кайф 🤫", "Ты — лучшее, что со мной случалось ✨", "Твоя улыбка освещает всё вокруг ☁️", "Я готов бесконечно тебя слушать 🗣️", "С тобой я понял, что такое счастье 🥰", "Ты — мой главный вдохновитель 🎨", "У тебя самые добрые глаза 🦊", "Обожаю наши общие мечты ✈️", "Ты понимаешь меня с полуслова 💬", "С тобой время летит незаметно ⏳", "Ты умеешь поддержать 🫂", "Мы — идеальная команда 💡", "Ты — мой самый родной человечек 💖", "Твой голос — мой любимый звук 🎶", "Горжусь каждой твоей победой 🏆", "Я не боюсь перемен с тобой 🌊", "Твоего тепла хватит на двоих 🔥", "Обожаю наши шутки 🤡", "Хочу делить с тобой всё 🌍", "Твоя доброта восхищает ✨", "Любой кофе вкуснее с тобой ☕", "Ты — моя личная суперсила ⚡", "Я всегда на твоей стороне 🛡️", "Твои идеи — самые крутые 🧠", "Ты очень особенная 🌟"];
+    let pool = [...wishes];
+
+    function playTrack(trackName) {
+        const audio = document.getElementById('bg-music');
+        if (trackName === null) { audio.pause(); } 
+        else { audio.src = 'music/' + trackName; audio.play().catch(e => console.log("")); }
+        document.getElementById('music-menu').style.display = 'none';
+    }
+
+    window.onload = () => {
+        capsuleModal.style.display = 'none';
+        photoModal.style.display = 'none';
+    };
+
+    function updateAnims(type) {
+        clearInterval(loopInt);
+        anim.innerHTML = '';
+        if (type
+
+
+=== 'none') return;
+        loopInt = setInterval(() => {
+            const el = document.createElement('div');
+            el.className = (type === 'hearts') ? 'heart' : 'drop';
+            if (type === 'hearts') el.innerHTML = '❤️';
+            el.style.left = Math.random() * 98 + 'vw';
+            anim.appendChild(el);
+            setTimeout(() => el.remove(), 5000);
+        }, type === 'hearts' ? 500 : 100);
+    }
+
+    function closeModal() { capsuleModal.style.display = 'none'; }
+
+    function navTo(fromId, toId) {
+        closeModal();
+        photoModal.style.display = 'none';
+        document.getElementById(fromId).style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById(fromId).style.display = 'none';
+            const next = document.getElementById(toId);
+            next.style.display = 'flex';
+            setTimeout(() => next.style.opacity = '1', 50);
+            if (toId === 's2') updateAnims('rain'); else updateAnims('hearts');
+            if (toId === 's8') {
+                const start = new Date("2026-03-14").getTime();
+                const now = new Date().getTime();
+                const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+                document.getElementById('days-count').innerText = diff + " дней";
+            }
+        }, 800);
+    }
+
+    function showPhoto(imgName) {
+        document.getElementById('modal-img').src = 'images/' + imgName;
+        photoModal.style.display = 'flex';
+    }
+
+    function checkPassword() {
+        if (document.getElementById('pass').value === "14.03.26") {
+            document.body.style.backgroundColor = "#d6dbdf";
+            navTo('s1', 's2');
+        } else alert("Неверный пароль!");
+    }
+
+    function showAfter() { document.body.style.backgroundColor = "#fdf6f6"; navTo('s2', 's3'); }
+    function clickHeart() {
+        clicks++;
+        if (clicks >= 33) navTo('s3', 's4');
+        else document.getElementById('click-count').innerText = "Осталось: " + (33 - clicks);
+    }
+    function getLetter() {
+        if (pool.length === 0) pool = [...wishes];
+        document.getElementById('letter-display').innerText = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    }
+    function toggleGoal(el, id) {
+        let txt = el.innerText;
+        if (txt.startsWith('⬜')) { el.innerText = txt.replace('⬜', '✅'); localStorage.setItem('goal_'+id, 'done'); }
+        else { el.innerText = txt.replace('✅', '⬜'); localStorage.setItem('goal_'+id, 'todo'); }
+    }
+    function handleCapsule(id) {
+        currentCap = id;
+        if (localStorage.getItem('sealed_'+id)) alert("🔒 Капсула заперта до 14.03.2027");
+        else capsuleModal.style.display = 'block';
+    }
+    function saveCapsule() {
+        const val = document.getElementById('capsule-input').value;
+        if (!val) return;
+        localStorage.setItem('sealed_'+currentCap, 'true');
+        closeModal();
+    }
+
+    updateAnims('hearts');
+</script>
+</body>
+</html>
